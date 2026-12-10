@@ -21,7 +21,12 @@ HZ_VARIANTS = r"(?:-?\s*hertz|-?\s*hz)"
 
 
 def clean_text(text):
-    """Lower-case and normalise inch / hz units."""
+    """Lower-case a text, write units in one form and remove punctuation.
+
+    text: a title or a feature value
+    Returns: the cleaned text
+    Example: 'Samsung 55" 120 Hz LED' -> 'samsung 55inch 120hz led'
+    """
     text = text.lower()
     text = re.sub(r"(\d)\s*" + INCH_VARIANTS, r"\1inch", text)
     text = re.sub(r"(\d)\s*" + HZ_VARIANTS, r"\1hz", text)
@@ -33,16 +38,29 @@ def clean_text(text):
 
 
 def title_model_words(title):
-    """Set of model words in a (cleaned) product title."""
+    """Words in the title that mix letters and digits.
+
+    title: the product title
+    Returns: a set of model words
+    Example: 'LG 47" 1080p LED TV 47LM6700' -> {'47inch', '1080p', '47lm6700'}
+    """
     cleaned = clean_text(title)
     # group(0) = the full match; findall would return the inner groups instead
     return {m.group(0) for m in MW_REGEX.finditer(cleaned)}
 
 
-if __name__ == "__main__":
-    examples = [
-        'Sharp 70" 1080p 120Hz LED-LCD HDTV - LC70LE650U',
-    ]
-    for t in examples:
-        print(t, "->", title_model_words(t))
+def drop_common_tokens(token_sets, max_share=0.30):
+    """Remove tokens that occur in more than `max_share` of all products.
+
+    Tokens such as "1080p" or "panel=lcd" occur in most TVs, so they put many 
+    different products in the same LSH bucket without helping to tell duplicates 
+    apart. Uses only token counts, never the gold labels. A product that would 
+    lose all its tokens keeps its original set.
+    """
+    from collections import Counter
+    n = len(token_sets)
+    df = Counter(t for tokens in token_sets for t in tokens)   # document frequency
+    return [{t for t in tokens if df[t] / n <= max_share} or tokens
+            for tokens in token_sets]
+
     

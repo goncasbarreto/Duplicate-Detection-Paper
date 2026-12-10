@@ -87,6 +87,10 @@ def _norm(pairs):
 
 
 def harmonic(a, b):
+    """Harmonic mean of a and b, or 0 if both are 0.
+
+    Used for F1 (precision and recall) and F1* (PQ and PC).
+    """
     if a + b == 0:
         return 0.0
     else:
