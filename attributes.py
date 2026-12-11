@@ -241,7 +241,7 @@ def _clean_weights(raws):
 def _clean_power(text):
     """Power use when on, in watts; standby values are ignored."""
     t = text.lower()
-    if "standby" in t and not re.search(r"\b(on|typical)\b", t):
+    if "standby" in t and not re.search(r"(on|typical)", t):
         return None
     m = re.search(r"(\d+(?:\.\d+)?)\s*w", t) or re.fullmatch(r"\s*(\d+(?:\.\d+)?)\s*", t)
     x = float(m.group(1)) if m else None
