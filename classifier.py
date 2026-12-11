@@ -149,7 +149,7 @@ def best_model_word_match(a, b, idf):
             gx, gy = char_trigrams(x), char_trigrams(y)
             s = len(gx & gy) / len(gx | gy)
             r = (idf[x] + idf[y]) / 2
-            if s > best or (s == best and r > rarity): # on a tie, keep the rarest pair, this increases F1 by quite a bit
+            if s > best or (s == best and r > rarity): # on a tie, keep the rarest pair
                 best, rarity = s, r
     return [best, rarity]
 
